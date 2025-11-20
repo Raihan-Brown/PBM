@@ -1,0 +1,58 @@
+// lib/ui/produk_list_page.dart
+import 'package:flutter/material.dart';
+import '../models/produk.dart';
+import '../services/api_service.dart';
+// Import halaman form (akan dibuat di Langkah 8)
+// import 'produk_form_page.dart'; 
+
+class ProdukListPage extends StatefulWidget {
+  const ProdukListPage({super.key});
+  @override
+  State<ProdukListPage> createState() => _ProdukListPageState();
+}
+
+class _ProdukListPageState extends State<ProdukListPage> {
+  final ApiService _apiService = ApiService();
+  late Future<List<Produk>> _futureProduk;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProduk();
+  }
+
+  void _loadProduk() {
+    setState(() { _futureProduk = _apiService.getProduk(); });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Daftar Produk')),
+      body: FutureBuilder<List<Produk>>(
+        future: _futureProduk,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return Center(child: Text('Error: ${snapshot.error}'));
+          if (!snapshot.hasData || snapshot.data!.isEmpty) return const Center(child: Text('Data Kosong'));
+
+          return ListView.builder(
+            itemCount: snapshot.data!.length,
+            itemBuilder: (context, index) {
+              final produk = snapshot.data![index];
+              return ListTile(
+                title: Text(produk.namaProduk),
+                subtitle: Text('Rp ${produk.harga}'),
+                // Tombol Edit & Delete akan ditambahkan di Langkah 9
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () { /* Navigasi ke Form */ },
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
